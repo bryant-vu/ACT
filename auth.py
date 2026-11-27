@@ -150,6 +150,12 @@ def sync_homework(pairs):
             conn.execute(insert(homework_access), rows)
 
 
+def student_cards():
+    """Every Homework card that belongs to some student."""
+    with engine().connect() as conn:
+        return {r.card for r in conn.execute(select(homework_access.c.card).distinct())}
+
+
 def cards_for(name):
     """The Homework cards (names after 'MM.DD ') this student may open."""
     with engine().connect() as conn:

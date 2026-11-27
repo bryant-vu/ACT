@@ -450,7 +450,12 @@ def homework_question_dates():
 @app.route('/api/v1/homework/question_list/')
 def homework_question_topics():
     mine = visible_topics(current_user())
-    return jsonify(question_list_csv() if mine is None else mine)
+    if mine is None:
+        # a student's "Lesson N Name" cards live on the Lessons tab; tutor-training ones (Vince) stay here
+        students = auth.student_cards()
+        mine = [t for t in question_list_csv()
+                if not ((m := LESSON_CARD.match(t)) and m.group(2).strip() in students)]
+    return jsonify(mine)
 
 @lru_cache(maxsize=1)
 def load_class_questions():
