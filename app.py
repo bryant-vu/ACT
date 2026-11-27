@@ -34,7 +34,7 @@ PAGES = {
 # path prefix -> who may use it. 'any' = logged-in student or tutor.
 ACCESS_RULES = [
     ('/admin', 'any'),            # the route itself checks for the admin user
-    ('/api/v1/lessons/', 'tutor'),
+    ('/api/v1/lessons/', 'any'),  # students only get the lessons they have a "Lesson N Name" card for
     ('/api/v1/homework/', 'any'),
     ('/api/v1/calcpractice/', 'any'),
     ('/api/v1/calcprograms/', 'any'),
@@ -109,7 +109,20 @@ def visible_topics(user):
     if user['role'] == 'tutor':
         return None
     cards = auth.cards_for(user['name'])
-    return [t for t in question_list_csv() if card_name(t) in cards]
+    # "Lesson N Name" cards open the Lessons tab instead of showing up as homework
+    return [t for t in question_list_csv() if card_name(t) in cards and not LESSON_CARD.match(t)]
+
+LESSON_CARD = re.compile(r'^(Lesson \d+)\s+(.+)$')
+
+def student_lessons(user):
+    """Lesson titles (e.g. 'Lesson 1') this user may open on the Lessons tab, or None for all (tutors)."""
+    if not user:
+        return set()
+    if user['role'] == 'tutor':
+        return None
+    cards = auth.cards_for(user['name'])
+    found = (LESSON_CARD.match(t) for t in question_list_csv())
+    return {m.group(1) for m in found if m and m.group(2).strip() in cards}
 
 def questions_csv(filters, only_topics=None):
     df = load_csv()
@@ -190,8 +203,10 @@ def forbidden():
 @app.context_processor
 def inject_user():
     user = current_user()
-    return {'current_user': user, 'is_tutor': bool(user and user['role'] == 'tutor'),
-            'is_admin': auth.is_admin(user)}
+    is_tutor = bool(user and user['role'] == 'tutor')
+    return {'current_user': user, 'is_tutor': is_tutor,
+            'is_admin': auth.is_admin(user),
+            'has_lessons': is_tutor or bool(user and student_lessons(user))}
 
 @app.before_request
 def use_main_domain():
@@ -563,12 +578,16 @@ def load_lessons():
 
 @app.route('/api/v1/lessons/')
 def lessons():
+    if student_lessons(current_user()) == set():
+        return forbidden()
     return render_template('lessons.html')
 
 @app.route('/api/v1/lessons/data/')
 def lessons_data():
     meta = load_drill()['meta']
-    out = json.loads(json.dumps(load_lessons()))
+    allowed = student_lessons(current_user())
+    out = [les for les in json.loads(json.dumps(load_lessons()))
+           if allowed is None or les['title'] in allowed]
     for les in out:
         for t in les['topics']:
             for q in t['questions']:
