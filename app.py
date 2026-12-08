@@ -555,8 +555,10 @@ def homework_questions(filters):
     print("Filters received:", filters)   #  ← add this
     user = current_user()
     rows = questions_csv(filters, only_topics=visible_topics(user))
+    # the admin (Bryant) checks students' cards; his own old clicks shouldn't show up on them
+    saved = {} if user and user['key'] in auth._admin_keys() else auth.answers_so_far(user)
     return jsonify(with_answer_choices(with_class_links(with_custom_images(with_finder_links(rows))),
-                                       auth.answers_so_far(user)))
+                                       saved))
 
 @app.route('/api/v1/homework/progress/')
 def homework_progress():
