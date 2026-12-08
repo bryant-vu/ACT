@@ -42,8 +42,8 @@ function answerButton(qid) {
   return button;
 }
 
-// Topic buttons (lighter blue, under the lesson buttons) show one topic of the lesson, or all of them;
-// clicking the selected topic again goes back to all of them
+// Topic buttons (lighter blue, under the lesson buttons) always show the whole lesson and jump to
+// where that topic starts; clicking the selected topic again unselects it and goes back to the top
 function showLesson(les, picker, button, topic) {
   picker.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === button));
   const topics = document.getElementById('topicPicker');
@@ -63,8 +63,7 @@ function showLesson(les, picker, button, topic) {
   root.innerHTML = '';
   root.appendChild(el('h2', {}, les.title));
   les.topics.forEach(function (t, i) {
-    if (topic != null && i !== topic) return;
-    const h = el('h3', { class: 'lessonTopic' }, (i + 1) + '. ' + t.topic + (t.detail ? ': ' : ''));
+    const h = el('h3', { class: 'lessonTopic', id: 'topic-' + (i + 1) }, (i + 1) + '. ' + t.topic + (t.detail ? ': ' : ''));
     if (t.detail) h.appendChild(el('small', {}, t.detail));
     root.appendChild(h);
     if (t.note) root.appendChild(el('p', { class: 'lessonNote' }, t.note));
@@ -82,8 +81,10 @@ function showLesson(les, picker, button, topic) {
       root.appendChild(d);
     });
   });
-  // #Lesson 6 shows the whole lesson, #Lesson 6/3 only its 3rd topic
+  // #Lesson 4 opens the lesson at the top, #Lesson 4/3 opens it at its 3rd topic
   history.replaceState(null, '', '#' + encodeURIComponent(les.title) + (topic == null ? '' : '/' + (topic + 1)));
+  if (topic != null) document.getElementById('topic-' + (topic + 1)).scrollIntoView({ block: 'start' });
+  else window.scrollTo(0, 0);
 }
 
 // Search box: matches topic names, details and question IDs across all lessons
