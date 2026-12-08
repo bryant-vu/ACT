@@ -626,6 +626,23 @@
     ]
    },
    {
+    "topic": "Geometry Rules",
+    "detail": "3rd Side Rule",
+    "note": "",
+    "questions": [
+     {
+      "id": "Apr.2016.54",
+      "extra": false,
+      "qid": "Apr.2016.54"
+     },
+     {
+      "id": "Dec.2022.47",
+      "extra": false,
+      "qid": "Dec.2022.47"
+     }
+    ]
+   },
+   {
     "topic": "Conics",
     "detail": "Area/Circumference",
     "note": "",
@@ -715,38 +732,6 @@
  {
   "title": "Additional Topics",
   "topics": [
-   {
-    "topic": "Vocab",
-    "detail": "Vectors",
-    "note": "",
-    "questions": [
-     {
-      "id": "Apr.2026.J01.40",
-      "extra": false,
-      "qid": "Apr.2026.J01.40"
-     },
-     {
-      "id": "June.2020.08",
-      "extra": false,
-      "qid": "June.2020.08"
-     },
-     {
-      "id": "Jun.2021.15",
-      "extra": false,
-      "qid": "Jun.2021.15"
-     },
-     {
-      "id": "Apr.2019.B04.33",
-      "extra": false,
-      "qid": "Apr.2019.B04.33"
-     },
-     {
-      "id": "Apr.2021.D05.54",
-      "extra": false,
-      "qid": "Apr.2021.D05.54"
-     }
-    ]
-   },
    {
     "topic": "Plug in Numbers",
     "detail": "f(x) and f(g(x)), f o g",
@@ -894,6 +879,43 @@
     ]
    },
    {
+    "topic": "Statistics",
+    "detail": "Avg -> find sum",
+    "note": "",
+    "questions": [
+     {
+      "id": "Dec.2018.17",
+      "extra": false,
+      "qid": "Dec.2018.17"
+     },
+     {
+      "id": "Jun.2021.25",
+      "extra": false,
+      "qid": "Jun.2021.25"
+     },
+     {
+      "id": "Apr.2017.28",
+      "extra": false,
+      "qid": "Apr.2017.28"
+     },
+     {
+      "id": "Dec.2021.29",
+      "extra": false,
+      "qid": "Dec.2021.29"
+     },
+     {
+      "id": "Feb.2025.Z14.52",
+      "extra": false,
+      "qid": "Feb.2025.Z14.52"
+     },
+     {
+      "id": "Dec.2017.50",
+      "extra": false,
+      "qid": "Dec.2017.50"
+     }
+    ]
+   },
+   {
     "topic": "Trig",
     "detail": "Amplitude and Period",
     "note": "",
@@ -975,19 +997,34 @@
     ]
    },
    {
-    "topic": "Geometry Rules",
-    "detail": "3rd Side Rule",
+    "topic": "Vocab",
+    "detail": "Vectors",
     "note": "",
     "questions": [
      {
-      "id": "Apr.2016.54",
+      "id": "Apr.2026.J01.40",
       "extra": false,
-      "qid": "Apr.2016.54"
+      "qid": "Apr.2026.J01.40"
      },
      {
-      "id": "Dec.2022.47",
+      "id": "June.2020.08",
       "extra": false,
-      "qid": "Dec.2022.47"
+      "qid": "June.2020.08"
+     },
+     {
+      "id": "Jun.2021.15",
+      "extra": false,
+      "qid": "Jun.2021.15"
+     },
+     {
+      "id": "Apr.2019.B04.33",
+      "extra": false,
+      "qid": "Apr.2019.B04.33"
+     },
+     {
+      "id": "Apr.2021.D05.54",
+      "extra": false,
+      "qid": "Apr.2021.D05.54"
      }
     ]
    },
@@ -1125,43 +1162,6 @@
       "id": "Dec.2016.30",
       "extra": false,
       "qid": "Dec.2016.30"
-     }
-    ]
-   },
-   {
-    "topic": "Statistics",
-    "detail": "Avg -> find sum",
-    "note": "",
-    "questions": [
-     {
-      "id": "Dec.2018.17",
-      "extra": false,
-      "qid": "Dec.2018.17"
-     },
-     {
-      "id": "Jun.2021.25",
-      "extra": false,
-      "qid": "Jun.2021.25"
-     },
-     {
-      "id": "Apr.2017.28",
-      "extra": false,
-      "qid": "Apr.2017.28"
-     },
-     {
-      "id": "Dec.2021.29",
-      "extra": false,
-      "qid": "Dec.2021.29"
-     },
-     {
-      "id": "Feb.2025.Z14.52",
-      "extra": false,
-      "qid": "Feb.2025.Z14.52"
-     },
-     {
-      "id": "Dec.2017.50",
-      "extra": false,
-      "qid": "Dec.2017.50"
      }
     ]
    }
