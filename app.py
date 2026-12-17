@@ -144,11 +144,35 @@ def questions_csv(filters, only_topics=None):
         # If nothing selected, just return all
         if result.empty:
             result = df
-    rows = result[['id', 'date', 'ans']].to_dict(orient='records')
+    rows = result[['id', 'date', 'ans', 'topic']].to_dict(orient='records')
     for r in rows:
         # the "Find Similar Questions" button replaces the topic hint in the answer
         if isinstance(r['ans'], str):
             r['ans'] = re.sub(r'\s*\(Topic:.*$', '', r['ans']).strip()
+    return rows
+
+@lru_cache(maxsize=1)
+def load_homework_sections():
+    # cards built around a practice test: {card: {'test': '26MC3', 'sets': [[missed id, question number], ...]}}.
+    # Each missed question comes right before its practice set in copy_mathv2.csv
+    with open('data/homework_sections.json', encoding='utf-8') as f:
+        return json.load(f)
+
+def with_sections(rows):
+    # the missed question gets a heading that opens its set; the next row starts the practice questions
+    sections = load_homework_sections()
+    practice_for = None
+    for r in rows:
+        card = sections.get(r.pop('topic', None))
+        missed = {m: n for m, n in card['sets']} if card else {}
+        if r['id'] in missed:
+            n = missed[r['id']]
+            r['setHead'] = f"Question {n} from Practice Test {card['test']}"
+            r['missed'] = True
+            practice_for = n
+        elif practice_for is not None:
+            r['practiceHead'] = f"Practice for Question {practice_for}"
+            practice_for = None
     return rows
 
 
@@ -508,6 +532,10 @@ def choice_letters(qid, count=None):
     except ValueError:
         return None
     letters = 'ABCDE' if n % 2 else 'FGHJK'
+    # some 2025+ tests don't alternate A-D / F-J by question number: go by the answer key's letter
+    right = answer_key().get(qid)
+    if right and right not in letters:
+        letters = 'FGHJK' if letters == 'ABCDE' else 'ABCDE'
     return list(letters[:count or load_choice_counts().get(qid, 5)])
 
 def has_choice_buttons(qid, ans):
@@ -557,7 +585,7 @@ def homework_questions(filters):
     rows = questions_csv(filters, only_topics=visible_topics(user))
     # the admin (Bryant) checks students' cards; his own old clicks shouldn't show up on them
     saved = {} if user and user['key'] in auth._admin_keys() else auth.answers_so_far(user)
-    return jsonify(with_answer_choices(with_class_links(with_custom_images(with_finder_links(rows))),
+    return jsonify(with_answer_choices(with_sections(with_class_links(with_custom_images(with_finder_links(rows)))),
                                        saved))
 
 @app.route('/api/v1/homework/progress/')

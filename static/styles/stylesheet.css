@@ -135,3 +135,10 @@ button.choiceBtn[disabled] { cursor: default; }
   line-height: 1;
   white-space: nowrap;
 }
+
+/* Homework cards built from a practice test: one box per missed question and its practice set */
+.hwSet { border: 2px solid #c9d3e6; border-radius: 10px; padding: 10px 16px 16px; margin: 0 0 28px; background: #fbfcff; }
+.hwSet .setHead { margin: 4px 0 10px; color: #1f3c78; font-size: 1.35em; }
+.hwSet .practiceHead { margin: 22px 0 6px; padding-top: 12px; border-top: 1px dashed #c9d3e6; color: #1f3c78; font-size: 1.1em; }
+.missedQ { background: #fdeeee; border: 1px solid #f0c4c4; border-radius: 8px; padding: 8px 12px; }
+.missedNote { color: #a32020; font-weight: bold; margin-bottom: 4px; }

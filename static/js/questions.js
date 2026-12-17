@@ -59,9 +59,22 @@ function appendInnerHTML(response) {
             .append('h2')
             .text("Solve.")
 
+          // cards built from a practice test come in sets: the missed question, then its practice questions
+          var parent = d3.select("#question")
           for (var i = 0; i < response.length; i++){
 
-                q = d3.select("#question")
+                if (response[i]['setHead']) {
+                    parent = d3.select("#question").append('div').attr('class','hwSet')
+                    parent.append('h3').attr('class','setHead').text(response[i]['setHead'])
+                }
+                if (response[i]['practiceHead']) {
+                    parent.append('h4').attr('class','practiceHead').text(response[i]['practiceHead'])
+                }
+                q = parent
+                if (response[i]['missed']) {
+                    q = parent.append('div').attr('class','missedQ')
+                    q.append('div').attr('class','missedNote').text('You missed this one on the practice test. Try it again:')
+                }
                       d =  q.append('div')
                       .append('strong')
                       .text(response[i]['id'])
