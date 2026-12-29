@@ -542,6 +542,16 @@ def has_choice_buttons(qid, ans):
     letter, letters = answer_letter(ans), choice_letters(qid)
     return bool(letter and letters and letter in letters)
 
+@lru_cache(maxsize=1)
+def load_fresh_cards():
+    # repeat-practice cards that start blank: {card: UTC time}. Clicks before that time don't show on the card
+    with open('data/fresh_cards.json', encoding='utf-8') as f:
+        return {card: datetime.fromisoformat(ts) for card, ts in json.load(f).items()}
+
+def fresh_answers(user, topics):
+    # {card: the student's clicks since the card went up}, for the repeat-practice cards among these topics
+    return {t: auth.answers_so_far(user, since) for t, since in load_fresh_cards().items() if t in topics}
+
 def with_answer_choices(rows, answered=None):
     # multiple-choice homework gets one button per choice. The answer itself stays on the
     # server (see /api/v1/check), so it isn't sent to the page.
@@ -550,8 +560,9 @@ def with_answer_choices(rows, answered=None):
         if has_choice_buttons(r['id'], r.get('ans')):
             r['choices'] = choice_letters(r['id'])
             del r['ans']
-            if answered and r['id'] in answered:
-                r['tried'] = answered[r['id']]
+            tried = r.pop('cardTried', (answered or {}).get(r['id']))
+            if tried:
+                r['tried'] = tried
     return rows
 
 @lru_cache(maxsize=1)
@@ -585,6 +596,11 @@ def homework_questions(filters):
     rows = questions_csv(filters, only_topics=visible_topics(user))
     # the admin (Bryant) checks students' cards; his own old clicks shouldn't show up on them
     saved = {} if user and user['key'] in auth._admin_keys() else auth.answers_so_far(user)
+    if saved:
+        fresh = fresh_answers(user, {r['topic'] for r in rows})
+        for r in rows:
+            if r['topic'] in fresh:
+                r['cardTried'] = fresh[r['topic']].get(r['id'])
     return jsonify(with_answer_choices(with_sections(with_class_links(with_custom_images(with_finder_links(rows)))),
                                        saved))
 
@@ -596,12 +612,13 @@ def homework_progress():
     if mine is None:   # tutors see every card; their own clicks aren't progress
         return jsonify({})
     right = {qid for qid, tried in auth.answers_so_far(user).items() if any(tried.values())}
+    fresh = {t: {qid for qid, tried in a.items() if any(tried.values())} for t, a in fresh_answers(user, mine).items()}
     df = load_csv()
     out = {}
     for topic, qid, ans in zip(df['topic'], df['id'], df['ans']):
         if topic in mine and has_choice_buttons(qid, ans):
             done_total = out.setdefault(topic, [0, 0])
-            done_total[0] += qid in right
+            done_total[0] += qid in fresh.get(topic, right)
             done_total[1] += 1
     return jsonify(out)
 
